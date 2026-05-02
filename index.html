@@ -248,34 +248,34 @@
       background: white;
       max-width: 794px;
       margin: 0 auto;
-      padding: 44px 52px;
+      padding: 28px 40px;
       font-family: Arial, Helvetica, sans-serif;
       color: #333;
     }
 
-    .inv-head { text-align: center; margin-bottom: 28px; }
+    .inv-head { text-align: center; margin-bottom: 16px; }
     .inv-head img {
-      width: 76px;
-      height: 76px;
+      width: 60px;
+      height: 60px;
       object-fit: contain;
       display: block;
-      margin: 0 auto 14px;
+      margin: 0 auto 8px;
     }
     .inv-title {
-      font-size: 2.8rem;
+      font-size: 2.2rem;
       font-weight: 300;
       letter-spacing: 8px;
       color: #222;
       font-family: Arial, Helvetica, sans-serif;
     }
 
-    .inv-rule { border: none; border-top: 2px solid #333; margin: 0 0 18px; }
+    .inv-rule { border: none; border-top: 2px solid #333; margin: 0 0 14px; }
 
     .inv-meta {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 32px;
+      margin-bottom: 20px;
     }
     .meta-label { font-weight: 700; font-size: 0.78rem; letter-spacing: 0.4px; }
     .meta-val { font-size: 0.88rem; margin-top: 3px; line-height: 1.55; }
@@ -307,7 +307,7 @@
     .inv-table tbody td:nth-child(1) { text-align: center; }
     .inv-table tbody td:nth-child(3),
     .inv-table tbody td:nth-child(4) { text-align: right; }
-    .inv-table tbody .empty-row td { padding: 13px 6px; border-bottom: 1px solid #f2f2f2; }
+    .inv-table tbody .empty-row td { padding: 8px 6px; border-bottom: 1px solid #f2f2f2; }
 
     .inv-table tfoot td {
       padding: 10px 6px;
@@ -326,26 +326,26 @@
     .inv-table tfoot td:nth-child(4) { text-align: right; min-width: 90px; }
 
     .inv-footer {
-      margin-top: 36px;
-      padding-top: 20px;
+      margin-top: 20px;
+      padding-top: 14px;
       border-top: 1px solid #ddd;
       text-align: center;
       font-size: 0.78rem;
       color: #555;
-      line-height: 1.9;
+      line-height: 1.7;
       font-family: Arial, Helvetica, sans-serif;
     }
     .inv-footer strong { color: #222; }
 
     .inv-cta {
-      margin-top: 22px;
-      padding: 14px 20px;
+      margin-top: 12px;
+      padding: 10px 16px;
       border: 1px solid #6bba95;
       border-radius: 4px;
       font-size: 0.78rem;
       color: #555;
       text-align: center;
-      line-height: 1.7;
+      line-height: 1.6;
       font-family: Arial, Helvetica, sans-serif;
     }
 
@@ -357,7 +357,7 @@
       #appScreen { display: none !important; }
       #previewScreen { display: block !important; }
       .preview-bar { display: none !important; }
-      .inv-doc { padding: 20px 28px; max-width: 100%; }
+      .inv-doc { padding: 16px 24px; max-width: 100%; }
       @page { margin: 10mm; size: A4 portrait; }
     }
   </style>
@@ -650,8 +650,8 @@ function showPreview() {
     tbody.appendChild(tr);
   });
 
-  // Pad to at least 8 rows so the table has presence on the page
-  for (let i = items.length; i < 8; i++) {
+  // Pad to at least 4 rows so the table has presence on the page
+  for (let i = items.length; i < 4; i++) {
     const tr = document.createElement('tr');
     tr.className = 'empty-row';
     tr.innerHTML = '<td>&nbsp;</td><td></td><td></td><td></td>';
