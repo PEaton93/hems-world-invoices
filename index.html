@@ -389,6 +389,16 @@
         <label>Email</label>
         <input type="email" id="custEmail" placeholder="customer@email.com" autocomplete="off">
       </div>
+      <div class="field">
+        <label>Sale via (Platform)</label>
+        <select id="salePlatform">
+          <option value="Vinted">Vinted</option>
+          <option value="eBay">eBay</option>
+          <option value="Etsy">Etsy</option>
+          <option value="Word of mouth">Word of mouth / Direct</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
     </div>
   </div>
 
@@ -430,6 +440,7 @@
   <div class="preview-bar">
     <button class="btn btn-ghost" onclick="goBack()">&#8592; Edit</button>
     <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+    <button class="btn" id="saveAccBtn" onclick="saveToAccounts()" style="background:#e67e22;color:white;">Save to Accounts</button>
     <button class="btn btn-dark" onclick="newInvoice()">New</button>
   </div>
 
@@ -675,6 +686,11 @@ function goBack() {
 
 function newInvoice() {
   draftNum = null;
+  savedToAccounts = false;
+  const btn = document.getElementById('saveAccBtn');
+  btn.textContent = 'Save to Accounts';
+  btn.style.background = '#e67e22';
+  btn.disabled = false;
   document.getElementById('custName').value = '';
   document.getElementById('custAddress').value = '';
   document.getElementById('custEmail').value = '';
@@ -744,6 +760,60 @@ function esc(s) {
 function pad(n) { return String(n).padStart(2, '0'); }
 function updateBadge() {
   document.getElementById('nextBadge').textContent = 'Next: ' + peekNum();
+}
+
+// ── Accounts integration ──
+let savedToAccounts = false;
+
+function taxYearOf(dateStr) {
+  const d = new Date(dateStr);
+  const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+  if (m > 4 || (m === 4 && day >= 6)) return `${y}/${String(y + 1).slice(-2)}`;
+  return `${y - 1}/${String(y).slice(-2)}`;
+}
+
+function saveToAccounts() {
+  if (savedToAccounts) { alert('Already saved to accounts for this invoice.'); return; }
+
+  const items = collectItems();
+  const total = items.reduce((s, i) => s + i.qty * i.price, 0);
+  const platform = document.getElementById('salePlatform').value;
+  const custName = document.getElementById('custName').value.trim();
+  const descParts = items.map(i => `${i.qty}x ${i.desc}`).join(', ');
+  const today = new Date().toISOString().split('T')[0];
+
+  const txn = {
+    id:          Date.now().toString(36) + Math.random().toString(36).slice(2),
+    type:        'income',
+    date:        today,
+    amount:      total,
+    description: `Invoice ${draftNum} — ${custName}`,
+    platform,
+    category:    null,
+    notes:       descParts,
+    img:         null,
+    taxYear:     taxYearOf(today),
+    created:     Date.now()
+  };
+
+  const req = indexedDB.open('hw_accounts_v1', 1);
+  req.onupgradeneeded = e => {
+    const d = e.target.result;
+    if (!d.objectStoreNames.contains('txns')) d.createObjectStore('txns', { keyPath: 'id' });
+  };
+  req.onsuccess = e => {
+    const db = e.target.result;
+    const put = db.transaction('txns', 'readwrite').objectStore('txns').put(txn);
+    put.onsuccess = () => {
+      savedToAccounts = true;
+      const btn = document.getElementById('saveAccBtn');
+      btn.textContent = '✓ Saved';
+      btn.style.background = '#27ae60';
+      btn.disabled = true;
+    };
+    put.onerror = () => alert('Could not save to accounts. Make sure both apps are on the same domain.');
+  };
+  req.onerror = () => alert('Could not open accounts database.');
 }
 
 // ── Init ──
