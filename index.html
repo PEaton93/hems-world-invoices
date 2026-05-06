@@ -349,6 +349,53 @@
       font-family: Arial, Helvetica, sans-serif;
     }
 
+    /* ── Paid toggle button ── */
+    .paid-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .paid-btn {
+      padding: 10px 20px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      color: #aaa;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.5px;
+    }
+    .paid-btn.active {
+      background: #27ae60;
+      border-color: #27ae60;
+      color: white;
+    }
+
+    /* ── PAID stamp on invoice ── */
+    .inv-doc { position: relative; }
+    .paid-stamp {
+      display: none;
+      position: absolute;
+      top: 108px;
+      right: 44px;
+      color: rgba(39, 174, 96, 0.55);
+      border: 4px solid rgba(39, 174, 96, 0.55);
+      border-radius: 6px;
+      font-size: 2rem;
+      font-weight: 900;
+      font-family: Arial, Helvetica, sans-serif;
+      letter-spacing: 8px;
+      padding: 6px 16px;
+      transform: rotate(-22deg);
+      pointer-events: none;
+      text-transform: uppercase;
+      user-select: none;
+    }
+    .paid-stamp.show { display: block; }
+
     /* ════════════════════════════════════════
        PRINT
     ════════════════════════════════════════ */
@@ -398,6 +445,12 @@
           <option value="Word of mouth">Word of mouth / Direct</option>
           <option value="Other">Other</option>
         </select>
+      </div>
+      <div class="field">
+        <label>Payment</label>
+        <div class="paid-toggle">
+          <button class="paid-btn" id="paidToggle" onclick="togglePaid()">Mark as Paid</button>
+        </div>
       </div>
     </div>
   </div>
@@ -450,6 +503,8 @@
       <img src="logo.png" alt="Hems World Designs">
       <div class="inv-title">INVOICE</div>
     </div>
+
+    <div class="paid-stamp" id="paidStamp">PAID</div>
 
     <hr class="inv-rule">
 
@@ -673,6 +728,8 @@ function showPreview() {
   document.getElementById('invSubtotal').textContent = totalStr;
   document.getElementById('invTotal').textContent = totalStr;
 
+  document.getElementById('paidStamp').classList.toggle('show', isPaid);
+
   document.getElementById('appScreen').style.display = 'none';
   document.getElementById('previewScreen').style.display = 'block';
   window.scrollTo(0, 0);
@@ -687,6 +744,9 @@ function goBack() {
 function newInvoice() {
   draftNum = null;
   savedToAccounts = false;
+  isPaid = false;
+  document.getElementById('paidToggle').textContent = 'Mark as Paid';
+  document.getElementById('paidToggle').classList.remove('active');
   const btn = document.getElementById('saveAccBtn');
   btn.textContent = 'Save to Accounts';
   btn.style.background = '#e67e22';
@@ -760,6 +820,16 @@ function esc(s) {
 function pad(n) { return String(n).padStart(2, '0'); }
 function updateBadge() {
   document.getElementById('nextBadge').textContent = 'Next: ' + peekNum();
+}
+
+// ── Paid toggle ──
+let isPaid = false;
+
+function togglePaid() {
+  isPaid = !isPaid;
+  const btn = document.getElementById('paidToggle');
+  btn.textContent = isPaid ? '✓ Paid' : 'Mark as Paid';
+  btn.classList.toggle('active', isPaid);
 }
 
 // ── Accounts integration ──
